@@ -16,6 +16,8 @@ dest_files=["res://.godot/imported/rear_wheel.fbx-de81f3ccda2f93fd84056c372ddd17
 nodes/root_type=""
 nodes/root_name=""
 nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
 nodes/import_as_skeleton_bones=false
@@ -37,7 +39,20 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"acier_blanc": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://objects/wheelchair/fbx/white_steel.tres",
+"use_external/path": "uid://b2jhs81quxtc2"
+},
+"pneu": {
+"use_external/enabled": false,
+"use_external/fallback_path": "res://objects/wheelchair/fbx/black_rear_wheel.tres",
+"use_external/path": "uid://b5fyynp3rqdh8"
+}
+}
+}
 fbx/importer=0
 fbx/allow_geometry_helper_nodes=false
 fbx/embedded_image_handling=1

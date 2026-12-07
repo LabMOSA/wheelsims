@@ -1,13 +1,13 @@
 extends Node3D
-@export var serial_port: String = "COM5"  # Arduino serial port
+@export var serial_port: String = "/dev/tty.usbmodem2101"  # Arduino serial port
 @export var baud_rate: int = 250000  # Baudrate
 var wheel_distance: float = 0.6
 
 #Global variable
-var serial: GdSerial  
-var is_connected: bool = false 
-var current_speed: float = 0.0  
-var current_angular: float = 0.0  
+var serial: GdSerial
+var is_connected: bool = false
+var current_speed: float = 0.0
+var current_angular: float = 0.0
 
 
 func _ready():
@@ -23,6 +23,7 @@ func _ready():
 	else:
 		print("[MiWe] Connection failed on ", serial_port)
 
+
 func _physics_process(delta: float) -> void:
 	if is_connected:
 		while serial.bytes_available() > 0:
@@ -34,15 +35,16 @@ func _physics_process(delta: float) -> void:
 		Globals.player.set_linear_speed(current_speed)
 		Globals.player.set_angular_speed(current_angular)
 
+
 func process_arduino_data(line: String, _delta: float):
 	var values = line.strip_edges().split("\t")
 	if values.size() < 2:
 		return
-	var left_speed = float(values[0])      
-	var right_speed = float(values[1])    
+	var left_speed = float(values[0])
+	var right_speed = float(values[1])
 
 	current_speed = 4 * (left_speed + right_speed) * 0.5
-	current_angular = (right_speed - left_speed) / (wheel_distance/2)
+	current_angular = (right_speed - left_speed) / (wheel_distance / 2)
 
 
 # Cleaning at game close

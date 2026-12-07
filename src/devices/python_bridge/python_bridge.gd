@@ -10,6 +10,8 @@
 ## https://github.com/LabMOSA/wheelsims_analysis
 extends Node3D
 
+const PING_RATE := 0.5
+
 @export var udp_send_ip: String = "127.0.0.1"  # Python IP
 @export var udp_send_port: int = 4243  # Python port
 @export var udp_receive_port: int = 4242  # Godot port
@@ -17,6 +19,7 @@ extends Node3D
 var _udp_receiver = PacketPeerUDP.new()
 var _udp_sender = PacketPeerUDP.new()
 var _signal_counter: int = 0
+var _ping_time: float = 1.0
 
 
 func _ready():
@@ -55,6 +58,22 @@ func _ready():
 	# Set UDP receiver and UDP sender
 	_udp_receiver.bind(udp_receive_port)
 	_udp_sender.connect_to_host(udp_send_ip, udp_send_port)
+
+	# Keep the connection alive
+	_keep_alive()
+
+
+## Keep the connection alive and calculates calculation delay
+func _keep_alive():
+	var previous_usec := Time.get_ticks_usec()
+	var current_usec := Time.get_ticks_usec()
+	await SignalBus.python_bridge_connected
+	while true:
+		previous_usec = Time.get_ticks_usec()
+		await run("ping", {})
+		current_usec = Time.get_ticks_usec()
+		_ping_time = 1.0 / (current_usec - previous_usec) * 1E6
+		await get_tree().create_timer(PING_RATE).timeout
 
 
 func _process(_delta):
@@ -111,7 +130,7 @@ func run(command: String, kwargs: Dictionary = {}) -> Signal:
 
 ## Debug overlay
 func get_debug_text() -> String:
-	var text = "Received " + str(_signal_counter) + " UDP packets."
+	var text = "Received " + str(_signal_counter) + " packets. " + str(float(int(100*_ping_time))/100) + " calculations per second."
 	return text
 
 

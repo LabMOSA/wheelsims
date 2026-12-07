@@ -10,6 +10,8 @@
 ## https://github.com/LabMOSA/wheelsims_analysis
 extends Node3D
 
+const PING_RATE := 0.5
+
 @export var udp_send_ip: String = "127.0.0.1"  # Python IP
 @export var udp_send_port: int = 4243  # Python port
 @export var udp_receive_port: int = 4242  # Godot port
@@ -55,6 +57,16 @@ func _ready():
 	# Set UDP receiver and UDP sender
 	_udp_receiver.bind(udp_receive_port)
 	_udp_sender.connect_to_host(udp_send_ip, udp_send_port)
+
+	# Keep the connection alive
+	_keep_alive()
+
+
+## Keep the connection alive and calculates calculation delay
+func _keep_alive():
+	while true:
+		await run("ping", {})
+		await get_tree().create_timer(PING_RATE).timeout
 
 
 func _process(_delta):

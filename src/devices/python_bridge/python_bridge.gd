@@ -19,6 +19,7 @@ const PING_RATE := 0.5
 var _udp_receiver = PacketPeerUDP.new()
 var _udp_sender = PacketPeerUDP.new()
 var _signal_counter: int = 0
+var _ping_time: float = 1.0
 
 
 func _ready():
@@ -64,8 +65,14 @@ func _ready():
 
 ## Keep the connection alive and calculates calculation delay
 func _keep_alive():
+	var previous_usec := Time.get_ticks_usec()
+	var current_usec := Time.get_ticks_usec()
+	await SignalBus.python_bridge_connected
 	while true:
+		previous_usec = Time.get_ticks_usec()
 		await run("ping", {})
+		current_usec = Time.get_ticks_usec()
+		_ping_time = 1.0 / (current_usec - previous_usec) * 1E6
 		await get_tree().create_timer(PING_RATE).timeout
 
 
@@ -123,7 +130,7 @@ func run(command: String, kwargs: Dictionary = {}) -> Signal:
 
 ## Debug overlay
 func get_debug_text() -> String:
-	var text = "Received " + str(_signal_counter) + " UDP packets."
+	var text = "Received " + str(_signal_counter) + " packets. " + str(float(int(100*_ping_time))/100) + " calculations per second."
 	return text
 
 
